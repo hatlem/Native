@@ -30,7 +30,7 @@ import {
 
 // Sign-up checks that the address's domain has mail servers (a real DNS
 // lookup), so the test needs a domain that resolves. Nothing is sent: the
-// suite runs without RESEND_API_KEY and reads the mail from the app log.
+// suite runs with EMAIL_LOG_ONLY=1 and reads the mail from the app log.
 const SIGNUP_DOMAIN = process.env.E2E_SIGNUP_DOMAIN || "nativespin.com";
 
 let prisma;

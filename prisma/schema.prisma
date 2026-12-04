@@ -1150,7 +1150,7 @@ model SweepRun {
 }
 
 // Inbound webhook deliveries already processed, so a provider replay is a
-// no-op (Resend/Svix message id).
+// no-op (provider "getmailer": X-GetMailer-Delivery-Id; older rows "resend").
 model WebhookReceipt {
   id         String   @id @default(cuid())
   provider   String
@@ -1159,6 +1159,18 @@ model WebhookReceipt {
 
   @@unique([provider, eventId])
   @@index([receivedAt])
+}
+
+// Emails GetMailer accepted from us, by GetMailer's email id. One GetMailer
+// account can send for several products and its webhook payload does not
+// name the sender, so the webhook (lib/mail/getmailer-webhook.ts) acts only on
+// events whose id is here. No address or content: the id alone. Pruned after
+// SENT_EMAIL_RETENTION_DAYS (lib/jobs).
+model SentEmail {
+  providerId String   @id
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 // ---------- Plan -> Request -> Quote -> Order ----------

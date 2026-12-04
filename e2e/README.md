@@ -24,7 +24,7 @@ Environment:
 |---|---|---|
 | `E2E_BASE_URL` | `http://localhost:3000` | The app under test |
 | `DATABASE_URL` | — (required) | Same database the app uses; the suites create throwaway organisations in it and delete them afterwards |
-| `E2E_APP_LOG` | — | The app's log file. The app must run with `EMAIL_LOG_BODY=1` and without `RESEND_API_KEY`, so emails are printed there instead of sent. Tests that follow an emailed link (sign-up, sign-in link, invitation) skip when unset |
+| `E2E_APP_LOG` | — | The app's log file. The app must run with `EMAIL_LOG_BODY=1` and `EMAIL_LOG_ONLY=1` (or, in dev, without `GETMAILER_API_KEY`), so emails are printed there instead of sent. Tests that follow an emailed link (sign-up, sign-in link, invitation) skip when unset |
 | `E2E_SIGNUP_DOMAIN` | `nativespin.com` | Domain for the sign-up test's address. Sign-up checks the domain has mail servers, so it must resolve; nothing is sent to it. Without DNS (sandboxes) the sign-up test skips and the journey continues with an account created in the same state |
 | `E2E_BUYER_EMAIL` / `E2E_BUYER_PASSWORD` | the seeded demo buyer | Account the smoke suite signs in with |
 | `E2E_DESK_EMAIL` / `E2E_DESK_PASSWORD` | the seeded desk user | Desk account that prices quotes and issues invoices |

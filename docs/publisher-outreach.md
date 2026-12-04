@@ -104,13 +104,19 @@ etc.) with `respondedAt` set. The desk reads them and transcribes to quotable pr
 
 ## Sending infrastructure
 
-- **Provider:** Resend (`RESEND_API_KEY`). Domain `nativespin.com` is verified
-  (SPF/DKIM/DMARC).
+- **Provider:** GetMailer (`GETMAILER_API_KEY`, `POST https://getmailer.co/api/emails`).
+  The sender domain `nativespin.com` must be verified in GetMailer (SPF/DKIM/DMARC).
 - **From / Reply-To:** `OUTREACH_FROM` and `OUTREACH_REPLY_TO` (Railway env). Currently
   `Elias Getia <elias@nativespin.com>` — a personal 1:1 sender to stay out of Gmail's
   Promotions tab.
-- **Adapter:** `src/lib/mail/resend.ts`. Honors per-message `from` / `replyTo` overrides
-  so outreach mail is separate from transactional auth mail (`AUTH_EMAIL_FROM`).
+- **Adapter:** `src/lib/mail/getmailer.ts`. Honors per-message `from` / `replyTo` overrides
+  so outreach mail is separate from transactional auth mail (`AUTH_EMAIL_FROM`). Outreach
+  sets its own `List-Unsubscribe` + one-click headers, which GetMailer keeps; tracking is off.
+  Retries 429/5xx (honouring `Retry-After`), never other 4xx; a recipient GetMailer refuses
+  as suppressed is added to `OutreachSuppression`.
+- **Bounces / complaints:** GetMailer webhook → `/api/webhooks/getmailer` (signed,
+  `GETMAILER_WEBHOOK_SECRET`) → `OutreachSuppression`. Only events about emails this app sent
+  (ids in `SentEmail`) are acted on.
 - **Throttle:** `outreachLimiter` (8/hour) + `OUTREACH_DAILY_CAP` (20) + `OUTREACH_HOURLY_CAP` (8).
 
 ## Receiving replies — wired via GetMailer
@@ -123,8 +129,9 @@ ESP) and read through GetMailer's inbox API / MCP. Current setup:
   is a registered inbound address.
 - DNS: `nativespin.com MX 10 mail.getmailer.co` (Cloudflare). This is GetMailer's MTA — the
   same MX `getmailer.co` and other GetMailer domains use.
-- **Resend sending is untouched** — it lives on the `send.nativespin.com` subdomain
-  (`feedback-smtp...amazonses.com` + `resend._domainkey`), independent of the apex MX.
+- Sending goes through GetMailer too (same verified domain). The old Resend records on the
+  `send.nativespin.com` subdomain (`feedback-smtp...amazonses.com` + `resend._domainkey`) are
+  no longer used by the app and can be removed once nothing else sends through them.
 - Cloudflare Email Routing is **disabled** (an earlier Gmail-forwarding attempt was removed)
   — the apex MX points only at GetMailer.
 
@@ -150,7 +157,8 @@ OUTREACH_FROM="Elias Getia <elias@nativespin.com>"
 OUTREACH_REPLY_TO=elias@nativespin.com
 OUTREACH_DAILY_CAP=20
 OUTREACH_HOURLY_CAP=8
-RESEND_API_KEY=...                # already set (shared with transactional mail)
+GETMAILER_API_KEY=...             # shared with transactional mail; required in production
+GETMAILER_WEBHOOK_SECRET=...      # signing secret of the GetMailer webhook
 R2_ACCOUNT_ID=...                 # Cloudflare R2 (rate-card uploads)
 R2_ACCESS_KEY_ID=...
 R2_SECRET_ACCESS_KEY=...
@@ -179,4 +187,4 @@ R2_BUCKET=nativespin-blob
 Audit events (in the audit log): `candidate.approve`, `candidate.reject`,
 `rate_card_request.create`, `rate_card_request.send.{initial,bump1,bump2}`,
 `rate_card.submit`, `outreach.unsubscribe`, `outreach.skipped_suppressed`.
-Delivery / bounce / complaint metrics: Resend dashboard.
+Delivery / bounce / complaint metrics: GetMailer dashboard (emails tagged `nativespin`).

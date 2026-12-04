@@ -291,17 +291,23 @@ const MAINTENANCE_EVERY_MS = 6 * 60 * 60_000;
 export const FINISHED_JOB_RETENTION_DAYS = 30;
 export const SWEEP_RUN_RETENTION_DAYS = 90;
 export const WEBHOOK_RECEIPT_RETENTION_DAYS = 30;
+// Long enough for a late spam complaint about the email to still be matched
+// (lib/mail/getmailer-webhook.ts).
+export const SENT_EMAIL_RETENTION_DAYS = 90;
 
-export async function purgeFinishedJobs(now: Date = new Date()): Promise<{ jobs: number; receipts: number; sweepRuns: number }> {
+export async function purgeFinishedJobs(
+  now: Date = new Date(),
+): Promise<{ jobs: number; receipts: number; sweepRuns: number; sentEmails: number }> {
   const days = (n: number) => new Date(now.getTime() - n * 86_400_000);
-  const [jobs, receipts, sweepRuns] = await Promise.all([
+  const [jobs, receipts, sweepRuns, sentEmails] = await Promise.all([
     prisma.job.deleteMany({
       where: { status: { in: ["DONE", "DISCARDED"] }, finishedAt: { lt: days(FINISHED_JOB_RETENTION_DAYS) } },
     }),
     prisma.webhookReceipt.deleteMany({ where: { receivedAt: { lt: days(WEBHOOK_RECEIPT_RETENTION_DAYS) } } }),
     prisma.sweepRun.deleteMany({ where: { startedAt: { lt: days(SWEEP_RUN_RETENTION_DAYS) } } }),
+    prisma.sentEmail.deleteMany({ where: { createdAt: { lt: days(SENT_EMAIL_RETENTION_DAYS) } } }),
   ]);
-  return { jobs: jobs.count, receipts: receipts.count, sweepRuns: sweepRuns.count };
+  return { jobs: jobs.count, receipts: receipts.count, sweepRuns: sweepRuns.count, sentEmails: sentEmails.count };
 }
 
 // Poll for due jobs in this process. Idempotent; JOB_WORKER=0 turns it off

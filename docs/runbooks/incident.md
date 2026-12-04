@@ -28,7 +28,7 @@
      in `request.unhandled_error`.
    - Railway → *Deployments*: did something ship just before it started?
    - Railway → Postgres → *Metrics*: connections, CPU, disk.
-   - Third parties: Resend status, Cloudflare status, Railway status.
+   - Third parties: GetMailer status, Cloudflare status, Railway status.
 4. **Write the timeline as you go** (UTC times, what was seen, what was done).
 
 ## Who must be told
@@ -50,7 +50,7 @@ Keep the facts: what data, how many people, from when to when, what was done.
 | `AUTH_SECRET` | New value in Railway → redeploy. Signs sessions: **everyone is signed out**. |
 | A user's sessions | Changing the password or deactivating the user bumps `sessionVersion` and revokes them. |
 | API key (`ApiKey`) | `/desk/api-keys` → revoke → issue a new one to the partner. |
-| `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` | Rotate in Resend, update Railway. |
+| `GETMAILER_API_KEY`, `GETMAILER_WEBHOOK_SECRET` | Rotate in GetMailer (API key; webhook secret by recreating the webhook), update Railway. |
 | R2 keys | Rotate the token in Cloudflare, update `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`. |
 | `DATABASE_URL` password | Rotate in Railway's Postgres service; the app variable follows the reference. |
 | `CRON_SECRET`, `ERROR_WEBHOOK_URL`, `FEEDBACK_INGEST_KEY`, `GETPLATFORM_*`, `FIKEN_API_TOKEN` | Rotate at the provider, update Railway. |

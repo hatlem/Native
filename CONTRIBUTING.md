@@ -33,7 +33,7 @@ by the owner:
 One person can currently deploy and fix production. Until a second person
 can: keep [`docs/runbooks/`](./docs/runbooks/) current, keep every credential
 in a shared password manager owned by the company (not a personal account),
-and make sure a second named person has Railway, GitHub, Cloudflare, Resend
+and make sure a second named person has Railway, GitHub, Cloudflare, GetMailer
 and domain-registrar access and has done the rollback drill once.
 
 ## Local setup

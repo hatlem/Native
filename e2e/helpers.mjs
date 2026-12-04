@@ -170,7 +170,7 @@ export async function cleanupRun(prisma) {
   }
 }
 
-// With RESEND_API_KEY unset and EMAIL_LOG_BODY=1 the app prints each email's
+// With EMAIL_LOG_ONLY=1 (or no GETMAILER_API_KEY) and EMAIL_LOG_BODY=1 the app prints each email's
 // plain-text body to its log ("[email-body] <to>"). E2E_APP_LOG is that log
 // file; without it the mail-dependent tests skip.
 export const APP_LOG = process.env.E2E_APP_LOG || "";

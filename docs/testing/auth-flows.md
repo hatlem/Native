@@ -4,8 +4,8 @@ Run this checklist before shipping a release that touches auth.
 
 ## Setup
 
-1. Set `RESEND_API_KEY` to a real Resend test key (or use a Resend dashboard with "test mode" enabled).
-2. Set `AUTH_EMAIL_FROM` to an address Resend will accept for your verified domain.
+1. Set `GETMAILER_API_KEY` to a GetMailer key (a test-mode account simulates delivery; a real key sends to your test inbox).
+2. Set `AUTH_EMAIL_FROM` to an address on a domain verified in that GetMailer account.
 3. Have a seeded test user — e.g. `buyer@nativespin.com`.
 
 ## Magic link sign-in
@@ -13,7 +13,7 @@ Run this checklist before shipping a release that touches auth.
 - [ ] Visit `/en/signin`, scroll to the magic-link form
 - [ ] Enter `buyer@nativespin.com`, click "Send sign-in link"
 - [ ] Redirected to `/en/check-email`
-- [ ] Check the Resend dashboard — one delivery to `buyer@nativespin.com`
+- [ ] Check the GetMailer dashboard — one email to `buyer@nativespin.com`
 - [ ] Click the link in the email → land on `/en/catalog` (or the seeded user's landing page)
 - [ ] Reload the same link → "this sign-in link has expired" page renders
 - [ ] Repeat with an UNKNOWN email — still redirects to `/en/check-email`, NO email is sent

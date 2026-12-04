@@ -1,7 +1,7 @@
 # Runbooks
 
 Step-by-step procedures for production incidents on NativeSpin
-(Railway + PostgreSQL + Cloudflare R2 + Resend).
+(Railway + PostgreSQL + Cloudflare R2 + GetMailer).
 
 | Runbook | Use it when |
 |---|---|

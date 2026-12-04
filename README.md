@@ -25,7 +25,7 @@ See [`PLAN.md`](./PLAN.md) for the full product, architecture, and roadmap.
 - **PostgreSQL** via **Prisma 6**
 - **next-intl** — 6 locales (en / no / sv / da / de / fi), multi-currency (NOK / SEK / DKK), VAT by the buyer's country (domestic rate or reverse charge — `src/lib/vat.ts`)
 - **Auth.js (NextAuth v5)** — credentials + email magic links, role-gated areas
-- **Resend** for transactional + outreach email (inbound webhook auto-suppresses bounces/complaints)
+- **GetMailer** for transactional + outreach email (signed inbound webhook auto-suppresses bounces/complaints)
 - **Cloudflare R2** (S3 API) for blob storage (rate-card PDFs, placement images)
 - A versioned **public API** (`/api/v1`) with an OpenAPI spec, API keys, and an **MCP** server
 - Deployed on **Railway** (NIXPACKS, healthcheck at `/api/health`)
@@ -51,8 +51,10 @@ For the docker-compose database use
 `DATABASE_URL` without it, so that nobody edits a stale local copy by accident
 when they meant production (see the note at the top of `.env.example`).
 
-Email and R2 are optional in dev — when `RESEND_API_KEY` / R2 vars are unset,
-emails are logged to the console and blob uploads are skipped. See
+Email and R2 are optional in dev — when `GETMAILER_API_KEY` / R2 vars are unset,
+emails are logged to the console and blob uploads are skipped. In production
+`GETMAILER_API_KEY` is required (the server refuses to boot without it unless
+`EMAIL_LOG_ONLY=1`). See
 [`.env.example`](./.env.example) for the full list (outreach send caps,
 GTM/Consent Mode, site URL, seed account overrides).
 
@@ -134,7 +136,7 @@ All app routes are locale-prefixed (`/en`, `/no`, `/sv`, `/da`, `/de`, `/fi`).
   (`src/lib/roles.ts`, `scope.ts`, `membership.ts`).
 - **Supply-acquisition outreach engine** (`src/lib/outreach`, `scripts/`).
   Scrapes and scores publisher/sales-house contacts, dedups them, and runs
-  capped rate-card request campaigns over Resend with suppression handling and a
+  capped rate-card request campaigns over GetMailer with suppression handling and a
   signed link/price-request flow. Sales-house routing maps long-tail titles to
   the houses that sell them. See [`docs/publisher-outreach.md`](./docs/publisher-outreach.md)
   and [`docs/sales-house-routing.md`](./docs/sales-house-routing.md).

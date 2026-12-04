@@ -4182,7 +4182,7 @@
       "purpose": "Application hosting and the database",
       "data": "All account, order and content data"
     },
-    "resend": {
+    "getmailer": {
       "purpose": "Sending transactional and notification email",
       "data": "Email address, name, message content"
     },

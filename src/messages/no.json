@@ -4182,7 +4182,7 @@
       "purpose": "Drift av applikasjonen og databasen",
       "data": "Alle konto-, ordre- og innholdsdata"
     },
-    "resend": {
+    "getmailer": {
       "purpose": "Utsending av transaksjons- og varsel-e-post",
       "data": "E-postadresse, navn, meldingsinnhold"
     },

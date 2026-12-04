@@ -1,9 +1,8 @@
 import { log } from "@/lib/log";
 // Notifications — writes one row per recipient into the in-DB inbox
 // (the source of truth read by /[locale]/notifications) and fans out to
-// an email adapter. The adapter is a console logger by default;
-// providers like Resend/Postmark plug in by swapping
-// `sendEmail` without touching callers.
+// an email adapter. The adapter is a console logger by default; the server
+// installs GetMailer at boot (lib/mail/index.ts) without touching callers.
 //
 // Recipients are resolved by role / scope, not by raw user id, so
 // callers say "tell the desk" / "tell this org" and the helper picks
@@ -51,7 +50,7 @@ const consoleAdapter: EmailAdapter = async (msg) => {
   if (msg.replyTo) console.log("[email-reply-to]", msg.to, "·", msg.replyTo);
   // Local E2E runs have no inbox: EMAIL_LOG_BODY=1 prints the plain-text body
   // so magic links and invite links can be followed. Console adapter only —
-  // with RESEND_API_KEY set (prod) this adapter is never installed.
+  // with GETMAILER_API_KEY set (prod) this adapter is never installed.
   if (process.env.EMAIL_LOG_BODY === "1") console.log("[email-body]", msg.to, "\n" + msg.text);
 };
 

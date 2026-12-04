@@ -4182,7 +4182,7 @@
       "purpose": "Hosting der Anwendung und der Datenbank",
       "data": "Alle Konto-, Auftrags- und Inhaltsdaten"
     },
-    "resend": {
+    "getmailer": {
       "purpose": "Versand von Transaktions- und Benachrichtigungs-E-Mails",
       "data": "E-Mail-Adresse, Name, Nachrichteninhalt"
     },

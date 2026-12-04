@@ -5,7 +5,8 @@
 //
 // Policy — deliberately conservative so a deploy that works today keeps
 // working:
-//   - REQUIRED in production (boot fails): DATABASE_URL, AUTH_SECRET.
+//   - REQUIRED in production (boot fails): DATABASE_URL, AUTH_SECRET, and
+//     GETMAILER_API_KEY unless EMAIL_LOG_ONLY=1 (mail would otherwise fail).
 //   - Everything else is optional. A value that is present but malformed
 //     (non-numeric cap, non-URL origin) is reported as an error log line; a
 //     production deploy missing something it almost certainly wants (email,
@@ -49,9 +50,10 @@ export const envSchema = z.object({
   NEXT_PUBLIC_SITE_URL: optionalUrl,
   NEXT_PUBLIC_APP_NAME: optionalString,
 
-  // --- Email (Resend) ---
-  RESEND_API_KEY: optionalString,
-  RESEND_WEBHOOK_SECRET: optionalString,
+  // --- Email (GetMailer) ---
+  GETMAILER_API_KEY: optionalString,
+  GETMAILER_WEBHOOK_SECRET: optionalString,
+  EMAIL_LOG_ONLY: flag,
   AUTH_EMAIL_FROM: optionalString,
   AUTH_EMAIL_REPLY_TO: optionalString,
   AUTH_APP_NAME: optionalString,
@@ -114,7 +116,7 @@ export type EnvReport = {
   warnings: string[];
 };
 
-// Empty strings are how .env.example ships unset values ("RESEND_API_KEY=");
+// Empty strings are how .env.example ships unset values ("GETMAILER_API_KEY=");
 // treat them as absent rather than as invalid.
 function normalize(env: NodeJS.ProcessEnv): Record<string, string | undefined> {
   const out: Record<string, string | undefined> = {};
@@ -140,9 +142,19 @@ export function checkEnv(env: NodeJS.ProcessEnv = process.env): EnvReport {
     for (const key of ["DATABASE_URL", "AUTH_SECRET"]) {
       if (!values[key]) missingRequired.push(key);
     }
-    if (!values.RESEND_API_KEY) warnings.push("RESEND_API_KEY unset: emails are only logged, not sent");
-    if (values.RESEND_API_KEY && !values.RESEND_WEBHOOK_SECRET)
-      warnings.push("RESEND_WEBHOOK_SECRET unset: bounce/complaint webhooks are rejected, suppression list will not update");
+    // Every email goes through GetMailer; a production server without its
+    // key would fail every send. EMAIL_LOG_ONLY=1 is the explicit opt-out
+    // (CI's browser suite reads emails from the log).
+    if (values.EMAIL_LOG_ONLY === "1") {
+      warnings.push("EMAIL_LOG_ONLY=1: emails are only logged, not sent");
+    } else {
+      if (!values.GETMAILER_API_KEY) missingRequired.push("GETMAILER_API_KEY");
+      else if (!values.GETMAILER_WEBHOOK_SECRET)
+        warnings.push(
+          // A warning naming the variable, not a secret value.
+          "GETMAILER_WEBHOOK_SECRET unset: bounce/complaint webhooks are rejected, suppression list will not update", // gitleaks:allow
+        );
+    }
     const r2 = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"];
     const r2Set = r2.filter((k) => values[k]);
     if (r2Set.length > 0 && r2Set.length < r2.length)

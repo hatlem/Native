@@ -95,7 +95,7 @@ it is a full copy of customer data on a laptop.)
    confirm `GET /api/health` returns `{"status":"ok","db":"ok"}`, scale back up.
 6. **Reconcile what the restore lost.** Emails sent, invoices issued and
    Fiken pushes made after the restore point exist outside the database:
-   compare with Resend's log and the accounting system, and re-create the
+   compare with GetMailer's log and the accounting system, and re-create the
    rows by hand. Invoice numbers already sent to customers must not be reused.
 7. Keep the broken database for 30 days, then delete it.
 
