@@ -180,8 +180,9 @@ visibility, basket, quotes, membership/roles, outreach scoring/dedup/sequence,
 email policy, security). DB-backed integration tests (`*.it.test.ts`,
 `pnpm test:it`) run against a disposable Postgres. A browser smoke suite lives
 in [`e2e/`](./e2e/README.md) (`pnpm test:e2e`): sign-in, catalog, and the
-cross-tenant / desk-data isolation checks. CI runs all three on every push
-([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)). Manual scenario
+cross-tenant / desk-data isolation checks. `pnpm verify`
+([`scripts/verify.sh`](./scripts/verify.sh)) runs all three locally before
+merging; there is no hosted CI. Manual scenario
 runs against the live product are kept as local notes (`testit.md`,
 `scenario-runs/` — both gitignored).
 

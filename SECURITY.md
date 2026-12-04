@@ -28,8 +28,9 @@ need physical access to a user's device.
 
 ## How the codebase guards itself
 
-- CI (`.github/workflows/ci.yml`) fails on high/critical dependency advisories
-  (`pnpm audit`) and on committed secrets (gitleaks).
+- `pnpm verify` (`scripts/verify.sh`, run before every merge) fails on
+  high/critical dependency advisories (`pnpm audit`) and on secrets committed
+  on the branch (gitleaks).
 - Dependabot (`.github/dependabot.yml`) raises update PRs weekly.
 - Access rules live in `src/lib/desk-guard.ts`, `src/lib/scope.ts` and
   `src/lib/membership.ts`. Every desk page and server action calls a guard

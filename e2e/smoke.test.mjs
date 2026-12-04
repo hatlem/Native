@@ -3,7 +3,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
-import { BASE_URL, BUYER, NAV_TIMEOUT_MS, cookieHeader, get, launchBrowser, signIn } from "./helpers.mjs";
+import { BASE_URL, BUYER, NAV_TIMEOUT_MS, cookieHeader, get, launchBrowser, signIn, streamed } from "./helpers.mjs";
 
 // A marker that can only come from the foreign organisation's data.
 const MARKER = `E2E-FOREIGN-ORG-${Date.now()}`;
@@ -52,6 +52,7 @@ test("public catalog page renders without a session", async () => {
   page.on("pageerror", (e) => errors.push(e.message));
   const res = await page.goto(`${BASE_URL}/en/catalog`, { waitUntil: "load", timeout: NAV_TIMEOUT_MS });
   assert.equal(res.status(), 200);
+  await streamed(page);
   assert.ok((await page.locator("h1").first().innerText()).length > 0, "catalog has a heading");
   // Signed out, the catalog is a teaser with the live title count.
   assert.match(await page.locator("body").innerText(), /\d[\d,. ]* titles/i, "catalog shows its title count");

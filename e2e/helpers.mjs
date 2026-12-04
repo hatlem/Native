@@ -85,14 +85,34 @@ export const E2E_PASSWORD = "e2e-Password-123!";
 // Every fixture this run creates carries the tag, so cleanup can find it.
 export const RUN_TAG = `e2e${Date.now().toString(36)}${randomBytes(2).toString("hex")}`;
 
-export const goto = (page, path) =>
-  page.goto(`${BASE_URL}${path}`, { waitUntil: "load", timeout: NAV_TIMEOUT_MS });
+// A server-rendered <Suspense> boundary whose data was not ready when the
+// shell flushed is streamed later in the same response: React parks the
+// content in a hidden <div id="S:n"> and leaves the fallback in place behind a
+// <template id="B:n"> marker. React 19.2 reveals completed boundaries in
+// batches on a timer (up to ~300 ms after the last reveal, later still in the
+// first 2.3 s of the page), so "load" can fire while the page still shows the
+// skeleton and the real content sits outside <main>. Wait for every streamed
+// boundary to be swapped in before reading the page.
+export async function streamed(page) {
+  await page.waitForFunction(
+    () => !document.querySelector('template[id^="B:"], div[hidden][id^="S:"]'),
+    null,
+    { timeout: NAV_TIMEOUT_MS },
+  );
+}
+
+export async function goto(page, path) {
+  const res = await page.goto(`${BASE_URL}${path}`, { waitUntil: "load", timeout: NAV_TIMEOUT_MS });
+  await streamed(page);
+  return res;
+}
 
 // Server-action forms answer with a redirect or an in-place refresh; give the
 // transition time to land before reading the page.
 export async function settle(page) {
   await page.waitForLoadState("load", { timeout: NAV_TIMEOUT_MS });
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
+  await streamed(page);
 }
 
 export async function mainText(page) {
