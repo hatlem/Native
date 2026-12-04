@@ -18,6 +18,7 @@ import {
   launchBrowser,
   orderableTitleSlug,
   settle,
+  streamed,
   signIn,
   submitRequestViaUi,
 } from "./helpers.mjs";
@@ -97,6 +98,7 @@ test("the invitation link cannot be used a second time", async (t) => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto(link, { waitUntil: "load", timeout: NAV_TIMEOUT_MS });
+  await streamed(page);
   assert.equal(await page.locator("form:has(input[name=token]):has(input[name=password])").count(), 0, "a used invitation offers no join form");
   await ctx.close();
 });
