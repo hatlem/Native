@@ -113,6 +113,9 @@ export EMAIL_LOG_ONLY=1 EMAIL_LOG_BODY=1
 export SELLER_ORG_NUMBER="974760673" SELLER_VAT_NUMBER="NO 974760673 MVA"
 export SELLER_ADDRESS_LINE1="Testveien 1" SELLER_POSTAL_CODE="0150" SELLER_BANK_ACCOUNT="12345678903"
 fresh_db atnative_e2e
+# A clean build: Next keeps its data cache in .next/cache across builds, and
+# pages prerendered from it would carry ids from an earlier seed.
+rm -rf .next
 pnpm build
 
 step "e2e against the built app (port $APP_PORT)"
