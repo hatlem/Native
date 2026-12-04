@@ -60,6 +60,9 @@ if [ "$FAST" = 1 ]; then
 fi
 
 # ---- throwaway PostgreSQL -------------------------------------------------
+# UTC for the database and the app, like the hosted CI this replaces: raw SQL
+# now() against timestamp columns is off by the local offset otherwise.
+export TZ=UTC
 PG_BIN="${PG_BIN:-}"
 if [ -z "$PG_BIN" ]; then
   for v in 17 16; do
@@ -80,7 +83,7 @@ cleanup() {
 trap cleanup EXIT
 
 "$PG_BIN/initdb" -D "$WORK/pg" -U atnative --auth=trust >/dev/null
-"$PG_BIN/pg_ctl" -D "$WORK/pg" -o "-p $PG_PORT -k $WORK -c listen_addresses=127.0.0.1" -l "$WORK/pg.log" -w start >/dev/null
+"$PG_BIN/pg_ctl" -D "$WORK/pg" -o "-p $PG_PORT -k $WORK -c listen_addresses=127.0.0.1 -c timezone=UTC" -l "$WORK/pg.log" -w start >/dev/null
 
 fresh_db() {
   "$PG_BIN/dropdb" -h 127.0.0.1 -p "$PG_PORT" -U atnative --if-exists "$1"
