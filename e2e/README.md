@@ -32,10 +32,10 @@ Environment:
 
 The app additionally needs the seller-of-record variables for the invoice PDF
 check (`SELLER_ORG_NUMBER`, `SELLER_VAT_NUMBER`, `SELLER_ADDRESS_LINE1`,
-`SELLER_POSTAL_CODE`, `SELLER_BANK_ACCOUNT`) — CI sets test values, see
-`.github/workflows/ci.yml`.
+`SELLER_POSTAL_CODE`, `SELLER_BANK_ACCOUNT`) — `pnpm verify` sets test values, see
+`scripts/verify.sh`.
 
-Only run it against a disposable database (local or CI) — never production.
+Only run it against a disposable database (local, or the one `pnpm verify` starts) — never production.
 The suites write real rows (requests, quotes, orders, invoices) and advance the
 invoice number series.
 

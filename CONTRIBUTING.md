@@ -6,11 +6,14 @@ auto-deploys to production, so everything here is about what may land on `main`.
 ## Workflow
 
 1. Branch from `main`. Never commit to `main` directly.
-2. Open a pull request. CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))
-   runs lint + typecheck, unit tests, integration tests against a disposable
-   Postgres, a production build with the browser smoke suite, and the
-   security job (dependency audit, secret scan).
-3. Merge when CI is green and the change has been reviewed. Squash or merge
+2. Run `pnpm verify` ([`scripts/verify.sh`](./scripts/verify.sh)) on the
+   branch before opening the pull request. There is no hosted CI (no GitHub
+   Actions): the gate runs on your machine. It does lint + typecheck, unit
+   tests, integration tests against a throwaway Postgres it starts itself, a
+   production build with the browser smoke suite, and the security checks
+   (dependency audit, gitleaks on the branch's commits). `pnpm verify --fast`
+   skips the database, build and e2e steps while you iterate.
+3. Merge when `pnpm verify` passed on the PR's head and the change has been reviewed. Squash or merge
    commit — do not rewrite `main`.
 
 ### Branch protection (GitHub → Settings → Branches → `main`)
@@ -19,14 +22,11 @@ These settings live in GitHub, not in the repository, and must be switched on
 by the owner:
 
 - [ ] Require a pull request before merging (no direct pushes, including admins)
-- [ ] Require status checks to pass: `lint + typecheck`, `unit tests`,
-      `integration tests`, `build + e2e smoke`, `security`
 - [ ] Require branches to be up to date before merging
 - [ ] Require review from Code Owners ([`.github/CODEOWNERS`](./.github/CODEOWNERS))
       — with a single maintainer, at minimum require the PR and the checks,
       and read your own diff in the PR view before merging
 - [ ] Block force pushes and deletions
-- [ ] In Railway: enable *Wait for CI* on the service so a red `main` is not deployed
 
 ### Bus factor
 

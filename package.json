@@ -28,6 +28,7 @@
     "seed-playbooks": "tsx scripts/seed-playbooks.ts",
     "test:it": "ALLOW_LOCAL_DB=1 tsx --experimental-test-module-mocks --test-concurrency=1 --test \"src/**/*.it.test.ts\"",
     "test:e2e": "node --test --test-concurrency=1 e2e/*.test.mjs",
+    "verify": "bash scripts/verify.sh",
     "loadtest": "node scripts/loadtest/run.mjs"
   },
   "prisma": {
