@@ -80,7 +80,7 @@
     "docx": "^9.7.2",
     "free-email-domains": "^1.9.17",
     "lucide-react": "^1.31.0",
-    "next": "^16.4.2",
+    "next": "^16.4.5",
     "next-auth": "5.0.0-beta.32",
     "next-intl": "^4.12.0",
     "pdf-parse": "^2.4.5",
