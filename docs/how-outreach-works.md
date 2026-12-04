@@ -140,9 +140,10 @@ Built into NativeSpin for self-serve use:
    recorded against the `PriceRequest` and attached as a `PriceQuote`.
 
 > **Important:** `emailAdapter` defaults to a **console logger**
-> (`src/lib/notify.ts`) — no Resend/Postmark provider is wired in prod. So
-> this path is the *product surface*, not how the live campaign actually
-> sends. That's path 3.2.
+> (`src/lib/notify.ts`). The web server installs the GetMailer adapter at
+> boot (`src/lib/mail/index.ts`, imported by `src/auth.ts`); a CLI script
+> that does not import `@/lib/mail` only logs. This path is the *product
+> surface*, not how the live campaign actually sends. That's path 3.2.
 
 ### 3.2 The live Admirate campaign (how mail actually goes out today)
 

@@ -414,7 +414,7 @@ cost) and earns content margin.
 | Search | Postgres-backed catalog search (`src/lib/catalog-search.ts`) |
 | Storage | Cloudflare R2 (S3-compatible) |
 | i18n | next-intl; per-Market locale/currency |
-| Email | Resend (transactional + outreach; inbound webhook) |
+| Email | GetMailer (transactional + outreach; signed inbound webhook) |
 | Hosting | Railway + managed Postgres |
 | CI/CD | GitHub Actions; `main` auto-deploys to prod |
 

@@ -79,7 +79,7 @@ Set in Railway → Variables; the service restarts with the new value.
 | `PRICE_BAND_SWEEP=0` | Stops price-band recomputation |
 | `IN_PROCESS_SWEEPS=0` | Stops every in-process timer at once |
 | `OUTREACH_DAILY_CAP=0` | **VERIFY** this halts outreach sending (read `src/lib/rate-limit.ts` before relying on it) |
-| `RESEND_API_KEY` removed | No email leaves the system at all (it is only logged) |
+| `GETMAILER_API_KEY` removed | The server refuses to boot in production (unless `EMAIL_LOG_ONLY=1`, which only logs email) |
 
 ## 4. Rollback drill (quarterly, together with the restore drill)
 

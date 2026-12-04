@@ -29,7 +29,15 @@ export function registerJobHandlers(): void {
     "email.send",
     async (msg: import("@/lib/notify").EmailMessage) => {
       const { sendEmailNow } = await import("@/lib/notify");
-      await sendEmailNow(msg);
+      const { EmailSendError } = await import("@/lib/mail/getmailer");
+      try {
+        await sendEmailNow(msg);
+      } catch (err) {
+        // GetMailer said no for good (suppressed or invalid address,
+        // unverified sender): retrying for an hour cannot change that.
+        if (err instanceof EmailSendError && !err.retryable) throw new NonRetryableJobError(err.message);
+        throw err;
+      }
     },
     { maxAttempts: 6, backoffBaseMs: 60_000 },
   );

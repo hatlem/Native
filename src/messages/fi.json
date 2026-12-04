@@ -4182,7 +4182,7 @@
       "purpose": "Sovelluksen ja tietokannan isännöinti",
       "data": "Kaikki tili-, tilaus- ja sisältötiedot"
     },
-    "resend": {
+    "getmailer": {
       "purpose": "Tapahtuma- ja ilmoitussähköpostien lähetys",
       "data": "Sähköpostiosoite, nimi, viestin sisältö"
     },

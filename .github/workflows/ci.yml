@@ -134,8 +134,10 @@ jobs:
       AUTH_TRUST_HOST: "true"
       NEXT_PUBLIC_SITE_URL: "http://localhost:3000"
       # The e2e suite reads emailed links (sign-up, sign-in, invitations) from
-      # the app log: with no RESEND_API_KEY nothing is sent, and this prints
-      # each email's text body there.
+      # the app log: EMAIL_LOG_ONLY=1 sends nothing (and lets the production
+      # build boot without GETMAILER_API_KEY), and EMAIL_LOG_BODY prints each
+      # email's text body there.
+      EMAIL_LOG_ONLY: "1"
       EMAIL_LOG_BODY: "1"
       # Seller of record, so invoice PDFs render (test values that pass the
       # MOD11 checks; not a real company's bank account).

@@ -16,8 +16,8 @@ A separate full-stack instance of NativeSpin running on:
 - Its own Railway service (separate from `nativespin` production).
 - Its own Postgres (seeded with a stable, non-prod catalog).
 - Its own subdomain — proposal: `sandbox.nativespin.com`.
-- Its own Resend domain — proposal: `noreply@sandbox.nativespin.com`,
-  also verified in Resend.
+- Its own GetMailer sender domain — proposal: `noreply@sandbox.nativespin.com`,
+  verified in GetMailer.
 - Its own GetMailer routing so partner test signups don't pollute the
   prod inbox.
 
@@ -37,7 +37,8 @@ for prod CPU.
    - `NEXT_PUBLIC_SITE_URL=https://sandbox.nativespin.com`
    - `NEXTAUTH_URL=https://sandbox.nativespin.com`
    - `AUTH_SECRET=<new secret, not prod's>`
-   - `RESEND_API_KEY=<separate Resend key, sandbox-scoped>`
+   - `GETMAILER_API_KEY=<separate GetMailer key, linked to the sandbox domain only>`
+   - `GETMAILER_WEBHOOK_SECRET=<secret of a sandbox-only GetMailer webhook>`
    - `AUTH_EMAIL_FROM=NativeSpin Sandbox <noreply@sandbox.nativespin.com>`
    - `DATABASE_URL=<sandbox Postgres URL>`
    - All other env vars copied from prod (review for any prod-only keys
@@ -48,8 +49,9 @@ for prod CPU.
    the sandbox `DATABASE_URL`. The seed deliberately ships a small,
    stable test catalog (~50 titles spanning all 9 markets) — *not*
    the full 3,152-title prod catalog.
-6. **Resend domain verification.** Add `sandbox.nativespin.com` to
-   Resend, complete DNS verification.
+6. **GetMailer domain verification.** Add `sandbox.nativespin.com` to
+   GetMailer, complete DNS verification, and point a webhook (BOUNCED,
+   COMPLAINED) at `https://sandbox.nativespin.com/api/webhooks/getmailer`.
 7. **Documentation page.** Add a sandbox section to `/api` describing:
    - Sandbox base URL.
    - How to request a sandbox API key (mailto: partners@nativespin.com
@@ -75,7 +77,7 @@ for prod CPU.
 - Don't seed sandbox from a prod dump. Real publisher contact data
   + real customer org names + real audit log = sandbox becomes a
   prod-data exfiltration vector.
-- Don't share Resend domain between sandbox + prod. Prod email
+- Don't share a GetMailer sender domain between sandbox + prod. Prod email
   reputation must not be affected by sandbox test traffic.
 - Don't proxy sandbox writes back into prod. Sandbox is fully isolated.
 - Don't auto-sync the catalog from prod nightly. Manual reset on
@@ -88,7 +90,7 @@ for prod CPU.
 | Railway service (1 CPU, 1 GB) | ~€12 |
 | Railway Postgres (1 GB) | ~€8 |
 | Cloudflare DNS | €0 |
-| Resend (sandbox volume) | included in current plan |
+| GetMailer (sandbox volume) | included in current plan |
 | **Total** | **~€20-25** |
 
 Trivial for any active partner; over-spend without one.
