@@ -88,7 +88,9 @@ test("a user enrols an authenticator app and gets recovery codes", async () => {
     if (!enabled) await page.waitForTimeout(250);
   }
   assert.ok(enabled, "two-factor is on after a correct code");
-  await settle(page);
+  // The codes arrive with the action's refresh, which can land after the
+  // database write the loop above saw: wait for the list itself.
+  await page.locator("#recovery-codes li").nth(7).waitFor({ state: "visible", timeout: NAV_TIMEOUT_MS });
   const body = await page.locator("main").innerText();
   const codes = body.match(/\b[A-Za-z0-9]{4,6}-[A-Za-z0-9]{4,6}\b/g) ?? [];
   assert.ok(codes.length >= 8, `recovery codes are shown once (${codes.length} found)`);
